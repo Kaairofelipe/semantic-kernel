@@ -1,4 +1,4 @@
-﻿// Copyright (c) Microsoft. All rights reserved.
+// Copyright (c) Microsoft. All rights reserved.
 
 using System;
 using System.Collections.Generic;
@@ -99,11 +99,18 @@ steps:
     private IKernelBuilder InitializeKernelBuilder()
     {
         AzureOpenAIConfiguration? azureOpenAIConfiguration = this._configuration.GetSection("AzureOpenAI").Get<AzureOpenAIConfiguration>();
-        Assert.NotNull(azureOpenAIConfiguration);
+        
+        if (azureOpenAIConfiguration == null || 
+            string.IsNullOrEmpty(azureOpenAIConfiguration.ChatDeploymentName) ||
+            string.IsNullOrEmpty(azureOpenAIConfiguration.Endpoint) ||
+            string.IsNullOrEmpty(azureOpenAIConfiguration.ApiKey))
+        {
+            throw new SkipTestException("AzureOpenAI configuration is not properly configured. Please configure AzureOpenAI:ChatDeploymentName, AzureOpenAI:Endpoint, and AzureOpenAI:ApiKey in your settings.");
+        }
 
         return Kernel.CreateBuilder()
             .AddAzureOpenAIChatCompletion(
-                deploymentName: azureOpenAIConfiguration.ChatDeploymentName!,
+                deploymentName: azureOpenAIConfiguration.ChatDeploymentName,
                 endpoint: azureOpenAIConfiguration.Endpoint,
                 apiKey: azureOpenAIConfiguration.ApiKey);
     }
